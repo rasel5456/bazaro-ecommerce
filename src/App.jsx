@@ -459,6 +459,7 @@ export default function App() {
   // What checkout actually charges for: either the single "Order Now" item, or the full cart
   const checkoutItems = buyNowItem ? [buyNowItem] : cart;
   const checkoutTotal = checkoutItems.reduce((s, c) => s + (c.product?.price || 0) * c.qty, 0);
+  const onlinePayPalAccounts = [...new Set(checkoutItems.map((c) => c.product?.paypal_email).filter(Boolean))];
 
   /* Build PayPal purchase_units, one per distinct seller email among the items being checked out.
      Products without a paypal_email fall back to the site's default account. */
@@ -492,15 +493,20 @@ export default function App() {
       .select().single();
     if (error) { showToast("Could not place order: " + error.message); return; }
 
-    // Reduce stock and bump "sold" for each item just purchased
-    for (const c of checkoutItems) {
-      await supabase.rpc("record_sale", { p_product_id: c.product_id, p_qty: c.qty });
+    // Only paid orders reserve stock. Manual online-payment submissions remain pending
+    // until the seller verifies the payment in PayPal.
+    if (paymentInfo.payment_status === "paid") {
+      for (const c of checkoutItems) {
+        await supabase.rpc("record_sale", { p_product_id: c.product_id, p_qty: c.qty });
+      }
+      setCatalog((prev) => prev.map((p) => {
+        const bought = checkoutItems.find((c) => c.product_id === p.id);
+        if (!bought) return p;
+        return { ...p, stock: Math.max((p.stock ?? 0) - bought.qty, 0), sold: (p.sold || 0) + bought.qty };
+      }));
     }
-    setCatalog((prev) => prev.map((p) => {
-      const bought = checkoutItems.find((c) => c.product_id === p.id);
-      if (!bought) return p;
-      return { ...p, stock: Math.max((p.stock ?? 0) - bought.qty, 0), sold: (p.sold || 0) + bought.qty };
-    }));
+
+    if (paymentInfo.payment_status === "pending") showToast("Order submitted — payment pending verification");
 
     if (buyNowItem) {
       setBuyNowItem(null);
@@ -811,26 +817,22 @@ export default function App() {
             <label>Shipping address<textarea rows={3} value={checkoutForm.address} onChange={(e) => setCheckoutForm({ ...checkoutForm, address: e.target.value })} /></label>
 
             <div className="cart-summary flat"><p>Order total: <strong>${checkoutTotal.toFixed(2)}</strong></p></div>
-
-            <PayPalScriptProvider options={paypalOptions} key={paypalOptions["client-id"]}>
-              <PayPalButtons
-                style={{ layout: "vertical" }}
-                fundingSource="paypal"
-                disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address}
-                createOrder={(data, actions) => actions.order.create({
-                  purchase_units: buildPurchaseUnits(),
-                })}
-                onApprove={async (data, actions) => {
-                  const captureDetails = await actions.order.capture();
-                  const captureId = captureDetails?.purchase_units?.[0]?.payments?.captures?.[0]?.id || null;
-                  await placeOrder({
-                    payment_method: "paypal", payment_status: "paid",
-                    paypal_order_id: data.orderID, paypal_capture_id: captureId,
-                  });
-                }}
-                onError={() => showToast("PayPal payment failed — please try again")}
-              />
-            </PayPalScriptProvider>
+            <div className="online-payment-box">
+              <h3>Online Payment</h3>
+              {onlinePayPalAccounts.length > 0 ? (
+                <>
+                  <p>Send <strong>${checkoutTotal.toFixed(2)} USD</strong> to this PayPal account:</p>
+                  {onlinePayPalAccounts.map((email) => <p className="paypal-recipient" key={email}>{email}</p>)}
+                </>
+              ) : (
+                <p className="muted">The seller has not added a PayPal account for this product yet. Please contact the seller before paying.</p>
+              )}
+              <p className="muted"><strong>Payment instructions:</strong> Use PayPal <strong>Goods &amp; Services</strong> for this purchase so you have buyer protection. Do not use Friends &amp; Family for a product purchase.</p>
+              <p className="muted">After sending payment, click the button below. Your order will remain pending until the seller verifies the payment.</p>
+              <button className="btn-primary" disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address || onlinePayPalAccounts.length === 0} onClick={() => placeOrder({ payment_method: "online", payment_status: "pending" })}>
+                I have sent the online payment
+              </button>
+            </div>
           </div>
         </main>
       )}
@@ -841,7 +843,7 @@ export default function App() {
           <h2>Order placed!</h2>
           <p className="muted">Order ID: {placedOrder.id.slice(0, 8).toUpperCase()}</p>
           {placedOrder.paypal_capture_id && <p className="muted">PayPal Transaction ID: {placedOrder.paypal_capture_id}</p>}
-          <p className="muted">Total: ${Number(placedOrder.total).toFixed(2)} — Paid via PayPal</p>
+          <p className="muted">Total: ${Number(placedOrder.total).toFixed(2)} — {placedOrder.payment_status === "paid" ? "Paid via PayPal" : "Payment pending verification"}</p>
           <button className="btn-primary" onClick={() => setView("home")}>Continue Shopping</button>
         </main>
       )}
