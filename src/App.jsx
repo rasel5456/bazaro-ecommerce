@@ -839,8 +839,6 @@ export default function App() {
               ) : (
                 <p className="muted">The seller has not added a PayPal account for this product yet. Please contact the seller before paying.</p>
               )}
-              <p className="muted"><strong>Payment instructions:</strong> Use PayPal <strong>Goods &amp; Services</strong> for this purchase so you have buyer protection. Do not use Friends &amp; Family for a product purchase.</p>
-              <p className="muted">After sending payment, click the button below. Your order will remain pending until the seller verifies the payment.</p>
               <button className="btn-primary" disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address || onlinePayPalAccounts.length === 0} onClick={() => placeOrder({ payment_method: "online", payment_status: "pending" })}>
                 I have sent the online payment
               </button>
