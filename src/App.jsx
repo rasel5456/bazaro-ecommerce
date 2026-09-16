@@ -300,7 +300,7 @@ export default function App() {
   const [cart, setCart] = useState([]); // [{product_id, qty, product}]
   const [orders, setOrders] = useState([]);
   const [toast, setToast] = useState("");
-  const [checkoutForm, setCheckoutForm] = useState({ name: "", email: "", phone: "", address: "" });
+  const [checkoutForm, setCheckoutForm] = useState({ name: "", email: "", phone: "", address: "", paypal_transaction_id: "" });
   const [buyNowItem, setBuyNowItem] = useState(null); // set when "Order Now" is used, so we don't touch the real cart
   const [placedOrder, setPlacedOrder] = useState(null);
   const [settings, setSettings] = useState({ paypal_client_id: "sb", store_name: "bazaro" });
@@ -480,6 +480,7 @@ export default function App() {
   /* ---- checkout ---- */
   const placeOrder = async (paymentInfo) => {
     if (!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address) { showToast("Please fill in all fields"); return; }
+    if (paymentInfo.payment_status === "pending" && !checkoutForm.paypal_transaction_id.trim()) { showToast("Please enter your PayPal transaction ID"); return; }
     const items = checkoutItems.map((c) => ({ name: c.product.name, qty: c.qty, price: c.product.price }));
     const { data, error } = await supabase
       .from("orders")
@@ -488,7 +489,7 @@ export default function App() {
         items, total: checkoutTotal,
         full_name: checkoutForm.name, phone: checkoutForm.phone, address: checkoutForm.address, email: checkoutForm.email,
         payment_method: paymentInfo.payment_method, payment_status: paymentInfo.payment_status,
-        paypal_order_id: paymentInfo.paypal_order_id || null, paypal_capture_id: paymentInfo.paypal_capture_id || null,
+        paypal_order_id: paymentInfo.paypal_order_id || null, paypal_capture_id: paymentInfo.paypal_capture_id || checkoutForm.paypal_transaction_id.trim() || null,
       })
       .select().single();
     if (error) { showToast("Could not place order: " + error.message); return; }
@@ -815,6 +816,7 @@ export default function App() {
             <label>Email<input type="email" value={checkoutForm.email} onChange={(e) => setCheckoutForm({ ...checkoutForm, email: e.target.value })} /></label>
             <label>Phone number<input value={checkoutForm.phone} onChange={(e) => setCheckoutForm({ ...checkoutForm, phone: e.target.value })} /></label>
             <label>Shipping address<textarea rows={3} value={checkoutForm.address} onChange={(e) => setCheckoutForm({ ...checkoutForm, address: e.target.value })} /></label>
+            <label>PayPal transaction ID<input placeholder="Enter the transaction ID from PayPal" value={checkoutForm.paypal_transaction_id} onChange={(e) => setCheckoutForm({ ...checkoutForm, paypal_transaction_id: e.target.value })} /></label>
 
             <div className="cart-summary flat"><p>Order total: <strong>${checkoutTotal.toFixed(2)}</strong></p></div>
             <div className="online-payment-box">
@@ -839,7 +841,7 @@ export default function App() {
               ) : (
                 <p className="muted">The seller has not added a PayPal account for this product yet. Please contact the seller before paying.</p>
               )}
-              <button className="btn-primary" disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address || onlinePayPalAccounts.length === 0} onClick={() => placeOrder({ payment_method: "online", payment_status: "pending" })}>
+              <button className="btn-primary" disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address || !checkoutForm.paypal_transaction_id.trim() || onlinePayPalAccounts.length === 0} onClick={() => placeOrder({ payment_method: "online", payment_status: "pending" })}>
                 I have sent the online payment
               </button>
             </div>
