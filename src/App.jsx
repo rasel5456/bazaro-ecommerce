@@ -3,7 +3,7 @@ import {
   ShoppingCart, Search, Star, Plus, Minus, Package,
   Truck, Shield, ChevronLeft, ChevronRight, Trash2, Check,
   LogOut, MapPin, Menu, Headphones, Watch, Shirt, Lamp, Sparkle,
-  Car, Blocks, Backpack, Speaker, Pencil, Settings as SettingsIcon, X, Share2
+  Car, Blocks, Backpack, Speaker, Pencil, Copy, Settings as SettingsIcon, X, Share2
 } from "lucide-react";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { supabase } from "./supabaseClient";
@@ -822,7 +822,19 @@ export default function App() {
               {onlinePayPalAccounts.length > 0 ? (
                 <>
                   <p>Send <strong>${checkoutTotal.toFixed(2)} USD</strong> to this PayPal account:</p>
-                  {onlinePayPalAccounts.map((email) => <p className="paypal-recipient" key={email}>{email}</p>)}
+                  {onlinePayPalAccounts.map((email) => (
+                    <div className="paypal-recipient-row" key={email}>
+                      <p className="paypal-recipient">{email}</p>
+                      <button className="copy-paypal-btn" type="button" onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(email);
+                          showToast("PayPal email copied");
+                        } catch {
+                          showToast("Please copy the PayPal email manually");
+                        }
+                      }}><Copy size={14} /> Copy</button>
+                    </div>
+                  ))}
                 </>
               ) : (
                 <p className="muted">The seller has not added a PayPal account for this product yet. Please contact the seller before paying.</p>

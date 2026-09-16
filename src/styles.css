@@ -208,6 +208,10 @@ h1,h2,h3,h4,h5{font-family:'Fraunces',serif;margin:0;color:#0F1111;}
 .online-payment-box h3{font-family:'Inter',sans-serif;font-size:16px;}
 .online-payment-box p{margin:0;font-size:13px;line-height:1.5;}
 .paypal-recipient{background:#fff;border:1px dashed #007185;border-radius:6px;padding:10px 12px;color:#007185;font-weight:700;font-size:15px!important;word-break:break-word;}
+.paypal-recipient-row{display:flex;align-items:stretch;gap:6px;}
+.paypal-recipient-row .paypal-recipient{flex:1;}
+.copy-paypal-btn{display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid #007185;border-radius:6px;background:#fff;color:#007185;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+.copy-paypal-btn:hover{background:#E7F3F5;}
 
 @media (max-width:768px){
   .header-top{flex-wrap:wrap;}
