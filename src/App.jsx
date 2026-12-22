@@ -304,6 +304,7 @@ export default function App() {
   const [checkoutForm, setCheckoutForm] = useState({ name: "", email: "", phone: "", address: "", paypal_transaction_id: "" });
   const [buyNowItem, setBuyNowItem] = useState(null); // set when "Order Now" is used, so we don't touch the real cart
   const [placedOrder, setPlacedOrder] = useState(null);
+  const [orderReview, setOrderReview] = useState(false);
   const [settings, setSettings] = useState({ paypal_client_id: "sb", store_name: "bazaro" });
   const [productModal, setProductModal] = useState(null); // { mode, initial }
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
@@ -466,6 +467,7 @@ export default function App() {
   const buyNow = (product) => {
     if ((product.stock ?? 999) <= 0) { showToast("Out of stock"); return; }
     setBuyNowItem({ product_id: product.id, qty: 1, product });
+    setOrderReview(false);
     setView("checkout");
   };
   const updateQty = (productId, delta) => {
@@ -540,7 +542,15 @@ export default function App() {
     }
     if (user) setOrders((prev) => [data, ...prev]);
     setPlacedOrder(data);
+    setOrderReview(false);
     setView("order-success");
+  };
+
+  const startOrderReview = () => {
+    if (!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address) { showToast("Please fill in your name, phone, and address"); return; }
+    if (!checkoutForm.paypal_transaction_id.trim()) { showToast("Please enter your PayPal transaction ID"); return; }
+    if (onlinePayPalAccounts.length === 0) { showToast("Seller payment account is not available yet"); return; }
+    setOrderReview(true);
   };
 
   /* ---- admin: products ---- */
@@ -830,13 +840,13 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <div className="cart-summary"><p>Subtotal: <strong>${cartTotal.toFixed(2)}</strong></p><button className="btn-primary" onClick={() => { setBuyNowItem(null); setView("checkout"); }}>Proceed to Checkout</button></div>
+              <div className="cart-summary"><p>Subtotal: <strong>${cartTotal.toFixed(2)}</strong></p><button className="btn-primary" onClick={() => { setBuyNowItem(null); setOrderReview(false); setView("checkout"); }}>Proceed to Checkout</button></div>
             </>
           )}
         </main>
       )}
 
-      {view === "checkout" && (
+      {view === "checkout" && !orderReview && (
         <main className="section narrow">
           <h2>Checkout</h2>
           <div className="form">
@@ -869,10 +879,34 @@ export default function App() {
               ) : (
                 <p className="muted">The seller has not added a PayPal account for this product yet. Please contact the seller before paying.</p>
               )}
-              <button className="btn-primary" disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address || !checkoutForm.paypal_transaction_id.trim() || onlinePayPalAccounts.length === 0} onClick={() => placeOrder({ payment_method: "online", payment_status: "pending" })}>
+              <button className="btn-primary" disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address || !checkoutForm.paypal_transaction_id.trim() || onlinePayPalAccounts.length === 0} onClick={startOrderReview}>
                 Confirm payment &amp; place order
               </button>
             </div>
+          </div>
+        </main>
+      )}
+
+      {view === "checkout" && orderReview && (
+        <main className="section narrow">
+          <h2>Confirm your order</h2>
+          <div className="form">
+            <p className="muted">Please review your details before placing the order.</p>
+            <div className="order-card">
+              <strong>Items</strong>
+              <ul>{checkoutItems.map((item) => <li key={item.product_id}>{item.product.name} × {item.qty} — ${(item.product.price * item.qty).toFixed(2)}</li>)}</ul>
+              <p className="order-total">Total: ${checkoutTotal.toFixed(2)}</p>
+            </div>
+            <div className="order-card">
+              <strong>Delivery details</strong>
+              <p className="muted">{checkoutForm.name} · {checkoutForm.phone}</p>
+              <p className="muted">{checkoutForm.address}</p>
+              <p className="muted">PayPal transaction: {checkoutForm.paypal_transaction_id}</p>
+            </div>
+            <button className="btn-primary" onClick={() => placeOrder({ payment_method: "online", payment_status: "pending" })}>
+              <Check size={16} /> Confirm order
+            </button>
+            <button className="btn-add" style={{ marginTop: 0 }} onClick={() => setOrderReview(false)}>Edit payment details</button>
           </div>
         </main>
       )}
