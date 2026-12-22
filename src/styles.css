@@ -10,7 +10,7 @@ h1,h2,h3,h4,h5{font-family:'Fraunces',serif;margin:0;color:#0F1111;}
 .stripe-divider{display:flex;height:5px;width:100%;}
 .stripe-divider span{flex:1;}
 
-.header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:10;}
+.header{background:linear-gradient(135deg,#6D28D9 0%,#8B2FC9 52%,#C0267E 100%);color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(46,16,101,0.22);}
 .header-top{display:flex;align-items:center;gap:16px;padding:10px 20px;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:700;font-size:22px;cursor:pointer;white-space:nowrap;border:1px solid transparent;padding:6px 8px;border-radius:4px;}
 .logo:hover{border-color:#fff;}
