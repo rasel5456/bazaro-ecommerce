@@ -968,6 +968,15 @@ export default function App() {
             <span>Your order number</span>
             <strong>BZ-{placedOrder.id.slice(0, 8).toUpperCase()}</strong>
           </div>
+          <div className="order-success-detail">
+            <div className="order-success-meta">
+              <span><strong>Ordered:</strong> {new Date(placedOrder.created_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
+              <span><strong>Customer:</strong> {placedOrder.full_name}</span>
+            </div>
+            <h3>Products ordered</h3>
+            <ul>{placedOrder.items.map((it, idx) => (<li key={idx}><span>{it.name} × {it.qty}</span><strong>${(it.price * it.qty).toFixed(2)}</strong></li>))}</ul>
+            <p className="order-success-address"><strong>Delivery:</strong> {placedOrder.phone} · {placedOrder.address}</p>
+          </div>
           {placedOrder.paypal_capture_id && <p className="muted">PayPal Transaction ID: {placedOrder.paypal_capture_id}</p>}
           <p className="muted">Total: ${Number(placedOrder.total).toFixed(2)} — {placedOrder.payment_status === "paid" ? "Paid via PayPal" : "Payment received and pending verification"}</p>
           <button className="btn-primary" onClick={() => setView("home")}>Continue Shopping</button>
