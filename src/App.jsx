@@ -327,6 +327,7 @@ export default function App() {
   const [buyNowItem, setBuyNowItem] = useState(null); // set when "Order Now" is used, so we don't touch the real cart
   const [placedOrder, setPlacedOrder] = useState(null);
   const [orderReview, setOrderReview] = useState(false);
+  const [selectedUserOrder, setSelectedUserOrder] = useState(null);
   const [settings, setSettings] = useState({ paypal_client_id: "sb", store_name: "bazaro" });
   const [productModal, setProductModal] = useState(null); // { mode, initial }
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
@@ -980,12 +981,25 @@ export default function App() {
             <p className="muted">Please <span className="link" onClick={() => setView("login")}>sign in</span> to see your order history. (You can still check out as a guest — just won't see past orders here.)</p>
           ) : orders.length === 0 ? <p className="muted">No orders yet.</p> : (
             <div className="orders-list">
+              {selectedUserOrder && (
+                <div className="user-order-detail">
+                  <div className="order-head">
+                    <strong>Order BZ-{selectedUserOrder.id.slice(0, 8).toUpperCase()}</strong>
+                    <button className="icon-btn ghost" onClick={() => setSelectedUserOrder(null)}><X size={16} /></button>
+                  </div>
+                  <p className="muted"><strong>Ordered:</strong> {new Date(selectedUserOrder.created_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+                  <strong>Products ordered</strong>
+                  <ul>{selectedUserOrder.items.map((it, idx) => (<li key={idx}>{it.name} × {it.qty} — ${(it.price * it.qty).toFixed(2)}</li>))}</ul>
+                  <p className="order-total">Total: ${Number(selectedUserOrder.total).toFixed(2)} · Status: {selectedUserOrder.status || "pending"}</p>
+                </div>
+              )}
               {orders.map((o) => (
-                <div className="order-card" key={o.id}>
+                <div className="order-card user-order-card" key={o.id} onClick={() => setSelectedUserOrder(o)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setSelectedUserOrder(o)}>
                   <div className="order-head"><strong>{o.id.slice(0, 8).toUpperCase()}</strong><span className="muted">{new Date(o.created_at).toLocaleString("en-US")}</span></div>
                   <ul>{o.items.map((it, idx) => (<li key={idx}>{it.name} × {it.qty} — ${(it.price * it.qty).toFixed(2)}</li>))}</ul>
                   <p className="order-total">Total: ${Number(o.total).toFixed(2)} · Status: {o.status || "pending"}</p>
                   {o.paypal_capture_id && <p className="muted">PayPal Transaction ID: {o.paypal_capture_id}</p>}
+                  <p className="admin-order-hint">Click to view products ordered</p>
                 </div>
               ))}
             </div>
