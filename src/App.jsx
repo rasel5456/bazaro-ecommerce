@@ -531,7 +531,7 @@ export default function App() {
       }));
     }
 
-    if (paymentInfo.payment_status === "pending") showToast("Order submitted — payment pending verification");
+    if (paymentInfo.payment_status === "pending") showToast("Order confirmed — payment pending verification");
 
     if (buyNowItem) {
       setBuyNowItem(null);
@@ -870,7 +870,7 @@ export default function App() {
                 <p className="muted">The seller has not added a PayPal account for this product yet. Please contact the seller before paying.</p>
               )}
               <button className="btn-primary" disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address || !checkoutForm.paypal_transaction_id.trim() || onlinePayPalAccounts.length === 0} onClick={() => placeOrder({ payment_method: "online", payment_status: "pending" })}>
-                I have sent the online payment
+                Confirm payment &amp; place order
               </button>
             </div>
           </div>
@@ -880,10 +880,10 @@ export default function App() {
       {view === "order-success" && placedOrder && (
         <main className="section narrow center">
           <div className="success-icon"><Check size={32} /></div>
-          <h2>Order placed!</h2>
+          <h2>{placedOrder.payment_status === "pending" ? "Order confirmed!" : "Order placed!"}</h2>
           <p className="muted">Order ID: {placedOrder.id.slice(0, 8).toUpperCase()}</p>
           {placedOrder.paypal_capture_id && <p className="muted">PayPal Transaction ID: {placedOrder.paypal_capture_id}</p>}
-          <p className="muted">Total: ${Number(placedOrder.total).toFixed(2)} — {placedOrder.payment_status === "paid" ? "Paid via PayPal" : "Payment pending verification"}</p>
+          <p className="muted">Total: ${Number(placedOrder.total).toFixed(2)} — {placedOrder.payment_status === "paid" ? "Paid via PayPal" : "Payment received and pending verification"}</p>
           <button className="btn-primary" onClick={() => setView("home")}>Continue Shopping</button>
         </main>
       )}
