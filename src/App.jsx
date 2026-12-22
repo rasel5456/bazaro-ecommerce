@@ -52,7 +52,7 @@ function ProductTile({ p, onOpen, onAdd, onBuyNow, compact, isAdmin, onEdit, onD
   const discount = p.old_price ? Math.round(100 - (p.price / p.old_price) * 100) : 0;
   if (compact) {
     return (
-      <div className="mini-card" onClick={() => (onBuyNow ? onBuyNow(p) : onOpen(p))}>
+      <div className="mini-card" onClick={() => onOpen(p)}>
         <div className="mini-art" style={{ background: p.image_url ? undefined : `linear-gradient(135deg, ${p.grad_from}, ${p.grad_to})` }}>
           {p.image_url ? <img src={p.image_url} alt={p.name} className="tile-img" /> : <Icon size={26} color="#fff" strokeWidth={1.6} />}
         </div>
@@ -782,7 +782,7 @@ export default function App() {
             <section className="section" key={cat}>
               <h2>Best Sellers in {cat}</h2>
               <div className="mini-row">
-                {byCategory(cat).map((p) => (<ProductTile key={p.id} p={p} onOpen={openProduct} onAdd={addToCart} onBuyNow={buyNow} compact />))}
+                {byCategory(cat).map((p) => (<ProductTile key={p.id} p={p} onOpen={openProduct} onAdd={addToCart} compact />))}
               </div>
             </section>
           ))}
