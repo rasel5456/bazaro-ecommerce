@@ -508,16 +508,16 @@ export default function App() {
     if (!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address) { showToast("Please fill in all fields"); return; }
     if (paymentInfo.payment_status === "pending" && !checkoutForm.paypal_transaction_id.trim()) { showToast("Please enter your PayPal transaction ID"); return; }
     const items = checkoutItems.map((c) => ({ name: c.product.name, qty: c.qty, price: c.product.price }));
-    const { data, error } = await supabase
-      .from("orders")
-      .insert({
+    const orderPayload = {
+      id: crypto.randomUUID(),
         user_id: user ? user.id : null,
         items, total: checkoutTotal,
         full_name: checkoutForm.name, phone: checkoutForm.phone, address: checkoutForm.address, email: checkoutForm.email,
         payment_method: paymentInfo.payment_method, payment_status: paymentInfo.payment_status,
         paypal_order_id: paymentInfo.paypal_order_id || null, paypal_capture_id: paymentInfo.paypal_capture_id || checkoutForm.paypal_transaction_id.trim() || null,
-      })
-      .select().single();
+    };
+    const { error } = await supabase.from("orders").insert(orderPayload);
+    const data = { ...orderPayload, created_at: new Date().toISOString() };
     if (error) { showToast("Could not place order: " + error.message); return; }
 
     // Only paid orders reserve stock. Manual online-payment submissions remain pending
