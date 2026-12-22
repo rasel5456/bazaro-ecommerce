@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   ShoppingCart, Search, Star, Plus, Minus, Package,
   Truck, Shield, ChevronLeft, ChevronRight, Trash2, Check,
@@ -52,7 +52,7 @@ function ProductTile({ p, onOpen, onAdd, onBuyNow, compact, isAdmin, onEdit, onD
   const discount = p.old_price ? Math.round(100 - (p.price / p.old_price) * 100) : 0;
   if (compact) {
     return (
-      <div className="mini-card" onClick={() => onOpen(p)}>
+      <div className="mini-card" onClick={() => (onBuyNow ? onBuyNow(p) : onOpen(p))}>
         <div className="mini-art" style={{ background: p.image_url ? undefined : `linear-gradient(135deg, ${p.grad_from}, ${p.grad_to})` }}>
           {p.image_url ? <img src={p.image_url} alt={p.name} className="tile-img" /> : <Icon size={26} color="#fff" strokeWidth={1.6} />}
         </div>
@@ -309,9 +309,34 @@ export default function App() {
   const [productModal, setProductModal] = useState(null); // { mode, initial }
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const [adminOrders, setAdminOrders] = useState([]);
+  const historyReady = useRef(false);
+  const handlingPopState = useRef(false);
 
   const user = session?.user || null;
   const isAdmin = !!profile?.is_admin;
+
+  useEffect(() => {
+    const handlePopState = (event) => {
+      handlingPopState.current = true;
+      const nextView = event.state?.bazaroView || "home";
+      setView(nextView);
+      if (nextView !== "product") setActiveProduct(null);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const nextState = { ...(window.history.state || {}), bazaroView: view };
+    if (!historyReady.current) {
+      window.history.replaceState(nextState, "", window.location.href);
+      historyReady.current = true;
+    } else if (handlingPopState.current) {
+      handlingPopState.current = false;
+    } else if (window.history.state?.bazaroView !== view) {
+      window.history.pushState(nextState, "", window.location.href);
+    }
+  }, [view]);
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2500); };
 
@@ -757,7 +782,7 @@ export default function App() {
             <section className="section" key={cat}>
               <h2>Best Sellers in {cat}</h2>
               <div className="mini-row">
-                {byCategory(cat).map((p) => (<ProductTile key={p.id} p={p} onOpen={openProduct} onAdd={addToCart} compact />))}
+                {byCategory(cat).map((p) => (<ProductTile key={p.id} p={p} onOpen={openProduct} onAdd={addToCart} onBuyNow={buyNow} compact />))}
               </div>
             </section>
           ))}
@@ -773,7 +798,7 @@ export default function App() {
 
       {view === "product" && activeProduct && (
         <main className="section">
-          <button className="back-link" onClick={() => setView("home")}><ChevronLeft size={16} /> Back</button>
+          <button className="back-link" onClick={() => window.history.back()}><ChevronLeft size={16} /> Back</button>
           <div className="product-detail">
             <div className="pd-art" style={{ background: activeProduct.image_url ? undefined : `linear-gradient(135deg, ${activeProduct.grad_from}, ${activeProduct.grad_to})` }}>
               {activeProduct.image_url
