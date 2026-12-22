@@ -217,6 +217,7 @@ function AdminPanel({ onClose, orders, onUpdateStatus, settings, onSaveSettings 
   const [tab, setTab] = useState("orders");
   const [paypalId, setPaypalId] = useState(settings.paypal_client_id || "");
   const [saving, setSaving] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -232,18 +233,38 @@ function AdminPanel({ onClose, orders, onUpdateStatus, settings, onSaveSettings 
 
         {tab === "orders" && (
           <div className="drawer-body">
-            {orders.length === 0 ? <p className="muted">No orders yet.</p> : orders.map((o) => (
-              <div className="order-card" key={o.id}>
+            <div className="admin-order-summary">
+              <div className="admin-summary-card"><strong>{orders.length}</strong><span>Total orders</span></div>
+              <div className="admin-summary-card"><strong>{orders.filter((o) => (o.status || "pending") === "pending").length}</strong><span>Pending</span></div>
+              <div className="admin-summary-card"><strong>{orders.filter((o) => o.payment_status === "paid").length}</strong><span>Paid</span></div>
+            </div>
+            {selectedOrder && (
+              <div className="admin-selected-order">
                 <div className="order-head">
-                  <strong>{o.id.slice(0, 8).toUpperCase()}</strong>
-                  <span className="muted">{new Date(o.created_at).toLocaleString("en-US")}</span>
+                  <strong>Order BZ-{selectedOrder.id.slice(0, 8).toUpperCase()}</strong>
+                  <button className="icon-btn ghost" onClick={() => setSelectedOrder(null)}><X size={16} /></button>
+                </div>
+                <p className="muted"><strong>Placed:</strong> {new Date(selectedOrder.created_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+                <p className="muted"><strong>Customer:</strong> {selectedOrder.full_name} · {selectedOrder.phone}</p>
+                <p className="muted"><strong>Email:</strong> {selectedOrder.email || "No email provided"}</p>
+                <p className="muted"><strong>Address:</strong> {selectedOrder.address}</p>
+                <ul>{selectedOrder.items.map((it, idx) => (<li key={idx}>{it.name} × {it.qty} — ${(it.price * it.qty).toFixed(2)}</li>))}</ul>
+                <p className="order-total">Total: ${Number(selectedOrder.total).toFixed(2)} · {selectedOrder.payment_status || "pending"}</p>
+                {selectedOrder.paypal_capture_id && <p className="muted">PayPal Transaction ID: {selectedOrder.paypal_capture_id}</p>}
+              </div>
+            )}
+            {orders.length === 0 ? <p className="muted">No orders yet.</p> : orders.map((o) => (
+              <div className="order-card admin-order-card" key={o.id} onClick={() => setSelectedOrder(o)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setSelectedOrder(o)}>
+                <div className="order-head">
+                  <strong>BZ-{o.id.slice(0, 8).toUpperCase()}</strong>
+                  <span className="muted">{new Date(o.created_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
                 </div>
                 <p className="muted" style={{ margin: "2px 0" }}>{o.full_name} · {o.email || "no email"} · {o.phone}</p>
                 <p className="muted" style={{ margin: "2px 0 8px" }}>{o.address}</p>
                 <ul>{o.items.map((it, idx) => (<li key={idx}>{it.name} × {it.qty} — ${(it.price * it.qty).toFixed(2)}</li>))}</ul>
                 <div className="order-foot">
                   <p className="order-total">Total: ${Number(o.total).toFixed(2)} · PayPal ({o.payment_status})</p>
-                  <select value={o.status || "pending"} onChange={(e) => onUpdateStatus(o.id, e.target.value)}>
+                  <select value={o.status || "pending"} onClick={(e) => e.stopPropagation()} onChange={(e) => onUpdateStatus(o.id, e.target.value)}>
                     <option value="pending">Pending</option>
                     <option value="paid">Paid</option>
                     <option value="shipped">Shipped</option>
@@ -253,6 +274,7 @@ function AdminPanel({ onClose, orders, onUpdateStatus, settings, onSaveSettings 
                 </div>
                 {o.paypal_capture_id && <p className="muted" style={{ marginTop: 4 }}>PayPal Transaction ID: {o.paypal_capture_id}</p>}
                 {o.paypal_order_id && <p className="muted">PayPal Order ID: {o.paypal_order_id}</p>}
+                <p className="admin-order-hint">Click to view full order details</p>
               </div>
             ))}
           </div>
