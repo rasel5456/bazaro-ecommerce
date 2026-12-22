@@ -754,7 +754,7 @@ export default function App() {
                         const Ic = ICONS[iconName] || Package;
                         const product = catalog.filter((p) => p.category === b.category)[i2];
                         return (
-                          <div className="block-item" key={i2} onClick={() => setQuery(label.split(" ")[0])}>
+                          <div className="block-item" key={i2} onClick={() => product ? openProduct(product) : setActiveCategory(b.category)}>
                             <div className="block-thumb" style={{ background: product?.image_url ? "#fff" : undefined }}>
                               {product?.image_url ? <img src={product.image_url} alt={product.name} className="tile-img" /> : <Ic size={26} color="#fff" strokeWidth={1.5} />}
                             </div>
