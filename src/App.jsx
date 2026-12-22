@@ -338,6 +338,10 @@ export default function App() {
     }
   }, [view]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [view]);
+
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2500); };
 
   /* ---- initial load ---- */
