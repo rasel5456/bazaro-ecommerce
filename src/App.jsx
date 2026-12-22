@@ -297,6 +297,7 @@ export default function App() {
   const [authForm, setAuthForm] = useState({ email: "", password: "" });
   const [authMode, setAuthMode] = useState("signin");
   const [authError, setAuthError] = useState("");
+  const [authNotice, setAuthNotice] = useState("");
   const [cart, setCart] = useState([]); // [{product_id, qty, product}]
   const [orders, setOrders] = useState([]);
   const [toast, setToast] = useState("");
@@ -339,6 +340,12 @@ export default function App() {
   useEffect(() => {
     loadProducts();
     loadSettings();
+    const confirmationParams = new URLSearchParams(window.location.search);
+    const confirmationHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    if (confirmationParams.get("confirmed") === "1" || confirmationHash.get("type") === "signup") {
+      setAuthNotice("Thanks! Your email has been confirmed. You can now sign in.");
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
     try {
       const saved = localStorage.getItem(CART_KEY);
       if (saved) setCart(JSON.parse(saved));
@@ -414,9 +421,13 @@ export default function App() {
     const { email, password } = authForm;
     if (!email || !password) { setAuthError("Enter an email and password."); return; }
     if (authMode === "signup") {
-      const { error } = await supabase.auth.signUp({ email, password });
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/?confirmed=1` },
+      });
       if (error) { setAuthError(error.message); return; }
-      showToast("Account created! Sign in to continue.");
+      showToast("Account created! Check your email to confirm it.");
       setAuthMode("signin");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -672,6 +683,7 @@ export default function App() {
         </div>
       </header>
 
+      {authNotice && <div className="toast" onClick={() => setAuthNotice("")}>{authNotice}</div>}
       {toast && <div className="toast">{toast}</div>}
 
       {view === "home" && (
