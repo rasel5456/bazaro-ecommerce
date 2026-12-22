@@ -711,7 +711,7 @@ export default function App() {
                   <div className="block-card" key={idx}>
                     <div className="block-card-head">
                       <h3>{b.title}</h3>
-                      {isAdmin && <button className="section-add-btn" onClick={() => onAddProduct(b.category)}><Plus size={12} /> Add product</button>}
+                      {isAdmin && <button className="section-add-btn" onClick={() => openAddProduct(b.category)}><Plus size={12} /> Add product</button>}
                     </div>
                     <div className="block-items">
                       {b.items.map(([label, iconName], i2) => {
