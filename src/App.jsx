@@ -531,6 +531,14 @@ export default function App() {
       return { ...c, qty: Math.min(c.qty + delta, available) };
     }).filter((c) => c.qty > 0));
   };
+  const updateCheckoutQty = (productId, delta) => {
+    if (buyNowItem?.product_id === productId) {
+      const available = buyNowItem.product.stock ?? 999;
+      setBuyNowItem((item) => item ? { ...item, qty: Math.max(1, Math.min(item.qty + delta, available)) } : item);
+      return;
+    }
+    updateQty(productId, delta);
+  };
   const removeFromCart = (productId) => setCart((prev) => prev.filter((c) => c.product_id !== productId));
 
   const cartTotal = cart.reduce((s, c) => s + (c.product?.price || 0) * c.qty, 0);
@@ -908,6 +916,15 @@ export default function App() {
             <label>Shipping address<textarea rows={3} value={checkoutForm.address} onChange={(e) => setCheckoutForm({ ...checkoutForm, address: e.target.value })} /></label>
             <label>PayPal transaction ID<input placeholder="Enter the transaction ID from PayPal" value={checkoutForm.paypal_transaction_id} onChange={(e) => setCheckoutForm({ ...checkoutForm, paypal_transaction_id: e.target.value })} /></label>
 
+            <div className="checkout-items-box">
+              <h3>How many do you want?</h3>
+              {checkoutItems.map((item) => (
+                <div className="checkout-item-row" key={item.product_id}>
+                  <span>{item.product.name}</span>
+                  <div className="qty-ctrl"><button type="button" onClick={() => updateCheckoutQty(item.product_id, -1)}><Minus size={14} /></button><strong>{item.qty}</strong><button type="button" onClick={() => updateCheckoutQty(item.product_id, 1)}><Plus size={14} /></button></div>
+                </div>
+              ))}
+            </div>
             <div className="cart-summary flat"><p>Order total: <strong>${checkoutTotal.toFixed(2)}</strong></p></div>
             <div className="online-payment-box">
               <h3>Online Payment</h3>

@@ -243,6 +243,10 @@ h1,h2,h3,h4,h5{font-family:'Fraunces',serif;margin:0;color:#0F1111;}
 .online-payment-box{display:flex;flex-direction:column;gap:10px;background:#F7F7F7;border:1px solid var(--line);border-radius:8px;padding:14px;}
 .online-payment-box h3{font-family:'Inter',sans-serif;font-size:16px;}
 .online-payment-box p{margin:0;font-size:13px;line-height:1.5;}
+.checkout-items-box{display:flex;flex-direction:column;gap:10px;background:#F7F7F7;border:1px solid var(--line);border-radius:8px;padding:14px;}
+.checkout-items-box h3{font-family:'Inter',sans-serif;font-size:15px;margin:0;}
+.checkout-item-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:10px;font-size:14px;}
+.checkout-item-row .qty-ctrl{background:#fff;border:1px solid var(--line);}
 .paypal-recipient{background:#fff;border:1px dashed #007185;border-radius:6px;padding:10px 12px;color:#007185;font-weight:700;font-size:15px!important;word-break:break-word;}
 .paypal-recipient-row{display:flex;align-items:stretch;gap:6px;}
 .paypal-recipient-row .paypal-recipient{flex:1;}
