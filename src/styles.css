@@ -156,6 +156,9 @@ h1,h2,h3,h4,h5{font-family:'Fraunces',serif;margin:0;color:#0F1111;}
 .form input:focus,.form textarea:focus,.form select:focus{border-color:#007185;box-shadow:0 0 0 3px rgba(0,113,133,0.15);}
 
 .success-icon{width:56px;height:56px;background:#007600;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+.order-number-card{display:flex;flex-direction:column;gap:5px;background:#FFF3D6;border:1px solid #F2C36B;border-radius:10px;padding:14px 18px;margin:14px auto;color:#8A4B00;}
+.order-number-card span{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;}
+.order-number-card strong{font-size:24px;letter-spacing:1.5px;color:#131921;}
 .orders-list{display:flex;flex-direction:column;gap:14px;}
 .order-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;}
 .order-head{display:flex;justify-content:space-between;margin-bottom:8px;}

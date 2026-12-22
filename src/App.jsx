@@ -912,7 +912,10 @@ export default function App() {
         <main className="section narrow center">
           <div className="success-icon"><Check size={32} /></div>
           <h2>{placedOrder.payment_status === "pending" ? "Order confirmed!" : "Order placed!"}</h2>
-          <p className="muted">Order ID: {placedOrder.id.slice(0, 8).toUpperCase()}</p>
+          <div className="order-number-card">
+            <span>Your order number</span>
+            <strong>BZ-{placedOrder.id.slice(0, 8).toUpperCase()}</strong>
+          </div>
           {placedOrder.paypal_capture_id && <p className="muted">PayPal Transaction ID: {placedOrder.paypal_capture_id}</p>}
           <p className="muted">Total: ${Number(placedOrder.total).toFixed(2)} — {placedOrder.payment_status === "paid" ? "Paid via PayPal" : "Payment received and pending verification"}</p>
           <button className="btn-primary" onClick={() => setView("home")}>Continue Shopping</button>
