@@ -248,7 +248,8 @@ function AdminPanel({ onClose, orders, onUpdateStatus, settings, onSaveSettings 
                 <p className="muted"><strong>Customer:</strong> {selectedOrder.full_name} · {selectedOrder.phone}</p>
                 <p className="muted"><strong>Email:</strong> {selectedOrder.email || "No email provided"}</p>
                 <p className="muted"><strong>Address:</strong> {selectedOrder.address}</p>
-                <ul>{selectedOrder.items.map((it, idx) => (<li key={idx}>{it.name} × {it.qty} — ${(it.price * it.qty).toFixed(2)}</li>))}</ul>
+                <strong className="admin-products-title">Products ordered</strong>
+                <div className="order-products">{selectedOrder.items.map((it, idx) => (<div className="order-product-row" key={idx}><span>{it.name}</span><strong>{it.qty} × ${Number(it.price).toFixed(2)} = ${(it.price * it.qty).toFixed(2)}</strong></div>))}</div>
                 <p className="order-total">Total: ${Number(selectedOrder.total).toFixed(2)} · {selectedOrder.payment_status || "pending"}</p>
                 {selectedOrder.paypal_capture_id && <p className="muted">PayPal Transaction ID: {selectedOrder.paypal_capture_id}</p>}
               </div>
@@ -261,7 +262,8 @@ function AdminPanel({ onClose, orders, onUpdateStatus, settings, onSaveSettings 
                 </div>
                 <p className="muted" style={{ margin: "2px 0" }}>{o.full_name} · {o.email || "no email"} · {o.phone}</p>
                 <p className="muted" style={{ margin: "2px 0 8px" }}>{o.address}</p>
-                <ul>{o.items.map((it, idx) => (<li key={idx}>{it.name} × {it.qty} — ${(it.price * it.qty).toFixed(2)}</li>))}</ul>
+                <strong className="admin-products-title">Products ordered</strong>
+                <div className="order-products">{o.items.map((it, idx) => (<div className="order-product-row" key={idx}><span>{it.name}</span><strong>{it.qty} × ${Number(it.price).toFixed(2)} = ${(it.price * it.qty).toFixed(2)}</strong></div>))}</div>
                 <div className="order-foot">
                   <p className="order-total">Total: ${Number(o.total).toFixed(2)} · PayPal ({o.payment_status})</p>
                   <select value={o.status || "pending"} onClick={(e) => e.stopPropagation()} onChange={(e) => onUpdateStatus(o.id, e.target.value)}>

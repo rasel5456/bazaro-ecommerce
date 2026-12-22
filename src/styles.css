@@ -226,6 +226,11 @@ h1,h2,h3,h4,h5{font-family:'Fraunces',serif;margin:0;color:#0F1111;}
 .admin-order-hint{margin:10px 0 0;color:#007185;font-size:11px;font-weight:600;}
 .admin-selected-order{background:#FFF3D6;border:1px solid #F2C36B;border-radius:8px;padding:14px;}
 .admin-selected-order .order-head{margin-bottom:4px;}
+.admin-products-title{display:block;font-size:13px;margin:10px 0 6px;color:#131921;}
+.order-products{border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden;}
+.order-product-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;color:#565959;}
+.order-product-row:last-child{border-bottom:none;}
+.order-product-row strong{color:#B12704;white-space:nowrap;font-size:11px;}
 .user-order-card{cursor:pointer;transition:box-shadow .15s,border-color .15s;}
 .user-order-card:hover,.user-order-card:focus{border-color:#007185;box-shadow:0 3px 10px rgba(0,113,133,0.14);outline:none;}
 .user-order-detail{background:#E7F3F5;border:1px solid #8AC5CF;border-radius:8px;padding:14px;}
