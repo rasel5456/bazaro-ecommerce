@@ -81,7 +81,7 @@ function ProductTile({ p, onOpen, onAdd, onBuyNow, compact, isAdmin, onEdit, onD
           {p.old_price && <span className="old-price">${Number(p.old_price).toFixed(2)}</span>}
           {discount > 0 && <span className="discount">-{discount}%</span>}
         </div>
-        <p className="sold">{p.sold} bought in past month{p.stock !== undefined && p.stock <= 5 && p.stock > 0 ? ` · Only ${p.stock} left` : ""}</p>
+        <p className="sold">100+ bought{p.stock !== undefined && p.stock <= 5 && p.stock > 0 ? ` · Only ${p.stock} left` : ""}</p>
         {p.stock !== undefined && p.stock <= 0 ? (
           <p className="out-of-stock">Out of Stock</p>
         ) : (
