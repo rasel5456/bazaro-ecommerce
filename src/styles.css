@@ -63,6 +63,8 @@ h1,h2,h3,h4,h5{font-family:'Fraunces',serif;margin:0;color:#0F1111;}
 .hero-product-add{position:absolute;right:16px;bottom:16px;padding:6px 9px;font-size:11px;z-index:2;}
 .hero-product.d0{top:24%;right:24%;}
 .hero-product.d1{top:47%;right:4%;}
+.hero-product.d2{top:2%;right:3%;}
+.hero-product.d3{top:69%;right:27%;}
 .decor.d0{top:20%;right:15%;transform:rotate(-12deg);}
 .decor.d1{top:55%;right:35%;transform:rotate(8deg);}
 .decor.d2{top:15%;right:45%;transform:rotate(20deg);}
@@ -80,7 +82,10 @@ h1,h2,h3,h4,h5{font-family:'Fraunces',serif;margin:0;color:#0F1111;}
 
 .block-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;}
 .block-card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;}
-.block-card h3{font-size:16px;margin-bottom:14px;font-family:'Fraunces',serif;}
+.block-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:14px;}
+.block-card h3{font-size:16px;margin:0;font-family:'Fraunces',serif;}
+.section-add-btn{display:flex;align-items:center;gap:3px;flex-shrink:0;background:#FFF3D6;color:#8A4B00;border:1px solid #F2C36B;border-radius:14px;padding:5px 8px;font-size:10px;font-weight:700;cursor:pointer;}
+.section-add-btn:hover{background:#FFE2A8;}
 .block-items{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .block-item{cursor:pointer;text-align:left;}
 .block-item p{font-size:12px;margin:6px 0 0;color:#565959;}

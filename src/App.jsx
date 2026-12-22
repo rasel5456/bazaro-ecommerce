@@ -125,7 +125,7 @@ function Hero({ onShop, featuredProducts, isAdmin, onEdit, onAddProduct }) {
         <button className="btn-primary" onClick={onShop}>{s.cta}</button>
       </div>
       <div className="hero-decor">
-        {featuredProducts?.slice(0, 2).map((p, idx) => (
+        {featuredProducts?.slice(0, 4).map((p, idx) => (
           <div key={p.id} className={`decor d${idx} hero-product`} onClick={() => onShop()}>
             {p.image_url ? <img src={p.image_url} alt={p.name} /> : React.createElement(ICONS[p.icon] || Package, { size: 42, color: "#fff" })}
             <span>{p.name}</span><strong>${Number(p.price).toFixed(2)}</strong>
@@ -544,9 +544,9 @@ export default function App() {
   };
 
   /* ---- admin: products ---- */
-  const openAddProduct = () => setProductModal({
+  const openAddProduct = (category = CATEGORIES[0]) => setProductModal({
     mode: "add",
-    initial: { name: "", category: CATEGORIES[0], price: "", old_price: "", badge: "", icon: "Package" },
+    initial: { name: "", category, price: "", old_price: "", badge: "", icon: "Package" },
   });
   const openEditProduct = (p) => setProductModal({ mode: "edit", initial: { ...p, price: String(p.price), old_price: p.old_price ? String(p.old_price) : "" } });
 
@@ -709,7 +709,10 @@ export default function App() {
               <div className="block-grid">
                 {CATEGORY_BLOCKS.map((b, idx) => (
                   <div className="block-card" key={idx}>
-                    <h3>{b.title}</h3>
+                    <div className="block-card-head">
+                      <h3>{b.title}</h3>
+                      {isAdmin && <button className="section-add-btn" onClick={() => onAddProduct(b.category)}><Plus size={12} /> Add product</button>}
+                    </div>
                     <div className="block-items">
                       {b.items.map(([label, iconName], i2) => {
                         const Ic = ICONS[iconName] || Package;
