@@ -392,6 +392,16 @@ export default function App() {
     if (meta) meta.setAttribute("content", description);
     let canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute("href", product ? `${window.location.origin}/?p=${product.short_id || product.id}` : `${window.location.origin}/`);
+    const setMeta = (selector, content) => {
+      const element = document.querySelector(selector);
+      if (element) element.setAttribute("content", content);
+    };
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', description);
+    setMeta('meta[property="og:url"]', product ? `${window.location.origin}/?p=${product.short_id || product.id}` : `${window.location.origin}/`);
+    setMeta('meta[property="og:type"]', product ? "product" : "website");
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', description);
     let schema = document.getElementById("bazaro-product-schema");
     if (schema) schema.remove();
     if (product) {
@@ -402,6 +412,9 @@ export default function App() {
         "@context": "https://schema.org",
         "@type": "Product",
         name: product.name,
+        description,
+        url: `${window.location.origin}/?p=${product.short_id || product.id}`,
+        brand: { "@type": "Brand", name: "Bazaro" },
         category: product.category,
         image: product.image_url ? [product.image_url] : undefined,
         offers: { "@type": "Offer", priceCurrency: "USD", price: Number(product.price).toFixed(2), availability: product.stock === undefined || product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
@@ -627,7 +640,7 @@ export default function App() {
       <header className="header">
         <div className="header-top">
           <div className="logo" onClick={() => { setView("home"); setActiveCategory(null); setQuery(""); }}>
-            <span className="logo-mark">B</span><span>bazaro</span>
+            <img className="logo-image" src="/bazaro-logo.png" alt="Bazaro" /><span>bazaro</span>
           </div>
           <div className="deliver">
             <MapPin size={16} />
@@ -929,7 +942,7 @@ export default function App() {
           <div><h5>Let Us Help You</h5><p onClick={() => setView("orders")} className="link">Your Orders</p><p>Shipping Rates &amp; Policies</p><p>Returns &amp; Replacements</p><p>Help</p></div>
         </div>
         <div className="footer-meta">
-          <div className="brand-bottom"><span className="logo-mark small">B</span><span>bazaro</span></div>
+          <div className="brand-bottom"><img className="logo-image small" src="/bazaro-logo.png" alt="Bazaro" /><span>bazaro</span></div>
           <span>English</span><span>USD - U.S. Dollar</span><span>United States</span>
         </div>
         <StripeDivider />
