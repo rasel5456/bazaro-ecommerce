@@ -81,7 +81,7 @@ function ProductTile({ p, onOpen, onAdd, onBuyNow, compact, isAdmin, onEdit, onD
           {p.old_price && <span className="old-price">${Number(p.old_price).toFixed(2)}</span>}
           {discount > 0 && <span className="discount">-{discount}%</span>}
         </div>
-        <p className="sold">100+ bought{p.stock !== undefined && p.stock <= 5 && p.stock > 0 ? ` · Only ${p.stock} left` : ""}</p>
+        <p className="sold">100+ bought · {p.stock !== undefined ? `${p.stock} available` : "Stock available"}</p>
         {p.stock !== undefined && p.stock <= 0 ? (
           <p className="out-of-stock">Out of Stock</p>
         ) : (
@@ -839,6 +839,7 @@ export default function App() {
               <h1>{activeProduct.name}</h1>
               <Stars rating={activeProduct.rating} />
               <div className="pd-price-row"><span className="price big">${Number(activeProduct.price).toFixed(2)}</span>{activeProduct.old_price && <span className="old-price">${Number(activeProduct.old_price).toFixed(2)}</span>}</div>
+              <p className="stock-available">{activeProduct.stock !== undefined ? `${activeProduct.stock} available in store` : "Available in store"}</p>
               <p className="pd-desc">A high-quality {activeProduct.name.toLowerCase()} built to last, with fast nationwide shipping and 30-day easy returns. {activeProduct.sold} customers have already bought this and rated it {Number(activeProduct.rating).toFixed(1)}/5 on average.</p>
               {activeProduct.stock !== undefined && activeProduct.stock <= 0 ? (
                 <p className="out-of-stock">Out of Stock</p>

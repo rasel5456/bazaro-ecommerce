@@ -138,6 +138,7 @@ h1,h2,h3,h4,h5{font-family:'Fraunces',serif;margin:0;color:#0F1111;}
 .pd-info{flex:1;min-width:280px;display:flex;flex-direction:column;gap:10px;}
 .pd-info h1{font-size:26px;font-family:'Inter',sans-serif;font-weight:500;}
 .pd-price-row{display:flex;align-items:baseline;gap:10px;margin:4px 0;}
+.stock-available{color:#007600;font-size:13px;font-weight:700;margin:0;}
 .pd-desc{color:#565959;line-height:1.6;font-size:14px;}
 
 .cart-list{display:flex;flex-direction:column;gap:10px;}
