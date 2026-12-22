@@ -547,9 +547,6 @@ export default function App() {
   };
 
   const startOrderReview = () => {
-    if (!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address) { showToast("Please fill in your name, phone, and address"); return; }
-    if (!checkoutForm.paypal_transaction_id.trim()) { showToast("Please enter your PayPal transaction ID"); return; }
-    if (onlinePayPalAccounts.length === 0) { showToast("Seller payment account is not available yet"); return; }
     setOrderReview(true);
   };
 
@@ -879,7 +876,7 @@ export default function App() {
               ) : (
                 <p className="muted">The seller has not added a PayPal account for this product yet. Please contact the seller before paying.</p>
               )}
-              <button className="btn-primary" disabled={!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address || !checkoutForm.paypal_transaction_id.trim() || onlinePayPalAccounts.length === 0} onClick={startOrderReview}>
+              <button className="btn-primary" onClick={startOrderReview}>
                 Confirm payment &amp; place order
               </button>
             </div>
